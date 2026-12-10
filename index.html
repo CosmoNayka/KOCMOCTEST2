@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Космический ИИ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// определяем слабое устройство до отрисовки
+(function(){var n=navigator,c=n.connection||{},m=n.deviceMemory||4,h=n.hardwareConcurrency||4;
+var lite=m<=4||h<=4||c.saveData||matchMedia('(prefers-reduced-motion:reduce)').matches||/Android|iPhone|iPad/i.test(n.userAgent)&&m<=4;
+if(lite)document.documentElement.classList.add('lite');})();
+</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700&family=Unbounded:wght@800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700&family=Unbounded:wght@800&display=swap" rel="stylesheet"></noscript>
+<style>
+:root{--bg:#070a18;--bg2:#0d1230;--glass:rgba(20,26,58,.55);--border:rgba(140,155,255,.22);--text:#eceeff;--muted:#a0a8d8;--a:#7c8cff;--b:#c77dff;--c:#4de1ff;--star:230,235,255;--glow:rgba(124,140,255,.35);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#eef0ff;--bg2:#dfe3ff;--glass:rgba(255,255,255,.7);--border:rgba(74,91,216,.2);--text:#141a40;--muted:#565d8f;--a:#4a5bd8;--b:#9a46e0;--c:#0a9ec4;--star:74,91,216;--glow:rgba(74,91,216,.25)}}
+:root[data-theme="dark"]{--bg:#070a18;--bg2:#0d1230;--glass:rgba(20,26,58,.55);--border:rgba(140,155,255,.22);--text:#eceeff;--muted:#a0a8d8;--a:#7c8cff;--b:#c77dff;--c:#4de1ff;--star:230,235,255;--glow:rgba(124,140,255,.35)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;color:var(--text);font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.65;background:var(--bg);overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;transform:translateZ(0);background-image:radial-gradient(60% 50% at 15% 10%,rgba(124,140,255,.22),transparent 70%),radial-gradient(50% 45% at 90% 25%,rgba(199,125,255,.18),transparent 70%),radial-gradient(60% 50% at 50% 100%,rgba(77,225,255,.12),transparent 70%)}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.progress{height:8px;border-radius:99px;background:rgba(0,0,0,.2);overflow:hidden;margin:10px 0 6px;border:1px solid var(--border)}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--b),var(--c));transition:width .25s}
+.ptxt{color:var(--muted);font-size:.85rem}
+.lite .panel{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(20,26,58,.88);box-shadow:none}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]).lite .panel{background:rgba(255,255,255,.92)}}
+.lite .tag{background:transparent}
+.lite .pl{animation:none;box-shadow:none!important}
+.lite .planets{opacity:.55}
+.lite .ring{animation-duration:30s}
+.lite .go,.lite .chip:hover,.lite textarea:focus{box-shadow:none}
+.lite .nep,.lite .mars{display:none}
+.gen .pl,.gen .ring{animation-play-state:paused}
+.fcard{content-visibility:auto;contain-intrinsic-size:auto 130px}
+main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:40px 18px 56px}
+header{text-align:center;margin-bottom:28px}
+.orbit{position:relative;width:120px;height:120px;margin:0 auto 18px}
+.planet{position:absolute;inset:28px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff6,transparent 35%),linear-gradient(135deg,var(--a),var(--b) 60%,#2a1b6e);box-shadow:0 0 40px var(--glow),inset -10px -10px 22px rgba(0,0,0,.45)}
+.ring{position:absolute;inset:0;border-radius:50%;border:1px dashed var(--border);animation:spin 18s linear infinite}
+.ring::after{content:"";position:absolute;top:-5px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--c);box-shadow:0 0 14px var(--c)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tag{display:inline-block;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--c);border:1px solid var(--border);border-radius:999px;padding:4px 12px;margin-bottom:12px;background:var(--glass)}
+h1{font-family:Unbounded,Manrope,system-ui,sans-serif;font-weight:800;font-size:clamp(1.9rem,6vw,3rem);line-height:1.15;margin:0 0 10px;background:linear-gradient(90deg,var(--a),var(--b) 55%,var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);margin:0 auto;max-width:520px}
+.panel{background:var(--glass);border:1px solid var(--border);border-radius:24px;padding:20px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 20px 60px -20px var(--glow)}
+.field{position:relative}
+textarea{width:100%;min-height:120px;resize:vertical;background:rgba(0,0,0,.14);color:var(--text);border:1px solid var(--border);border-radius:16px;padding:14px 16px;font:inherit;transition:border-color .2s,box-shadow .2s}
+textarea::placeholder{color:var(--muted);opacity:.8}
+textarea:focus{outline:none;border-color:var(--a);box-shadow:0 0 0 4px var(--glow)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.chip{background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:7px 14px;font:inherit;font-size:.85rem;cursor:pointer;transition:all .2s}
+.chip:hover{color:var(--text);border-color:var(--a);transform:translateY(-2px);box-shadow:0 6px 18px -6px var(--glow)}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.go{position:relative;overflow:hidden;background:linear-gradient(90deg,var(--a),var(--b));color:#fff;border:0;border-radius:14px;padding:14px 28px;font:inherit;font-weight:700;font-size:1rem;cursor:pointer;box-shadow:0 10px 30px -8px var(--glow);transition:transform .2s,box-shadow .2s}
+.go:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 36px -8px var(--glow)}
+.go:disabled{opacity:.55;cursor:default}
+.hint{color:var(--muted);font-size:.82rem}
+#status{color:var(--muted);font-size:.9rem}
+.ans{margin-top:22px;border-top:1px solid var(--border);padding-top:18px;display:none;animation:rise .5s ease}
+.ans.show{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.ans-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-weight:700;color:var(--c);font-size:.9rem;letter-spacing:.04em}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c)}
+.busy .dot{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.7);opacity:.4}}
+#answer{white-space:pre-wrap;word-wrap:break-word;font-size:1.02rem}
+.err{color:#ff7a7a}
+.key{margin:0 0 18px;border:1px solid var(--border);border-radius:14px;padding:10px 14px;font-size:.9rem}
+.key summary{cursor:pointer;color:var(--muted)}
+.key .krow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.key select{background:rgba(0,0,0,.14);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:8px 12px;font:inherit;margin-left:8px}
+.key input{flex:1;min-width:200px;background:rgba(0,0,0,.14);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:9px 12px;font:inherit}
+.key input:focus{outline:none;border-color:var(--a)}
+.key .small{background:transparent;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:9px 14px;font:inherit;cursor:pointer}
+.key p{margin:8px 0 0;color:var(--muted);font-size:.8rem}
+.planets{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:.85}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .planets{opacity:.5}}
+.pl{position:absolute;border-radius:50%;animation:float 16s ease-in-out infinite;will-change:transform}
+@keyframes float{50%{transform:translateY(-16px) rotate(3deg)}}
+.jup{width:min(34vw,300px);aspect-ratio:1;left:-9%;bottom:4%;animation-delay:-3s;background:radial-gradient(circle at 30% 28%,rgba(255,255,255,.35),transparent 30%),repeating-linear-gradient(176deg,#d9a066 0 9%,#b9763f 9% 16%,#ecd3ac 16% 24%,#c98a52 24% 30%,#e3bd8a 30% 38%);box-shadow:inset -26px -22px 50px rgba(0,0,0,.55),0 0 60px rgba(217,160,102,.25)}
+.jup::after{content:"";position:absolute;left:58%;top:60%;width:16%;height:10%;border-radius:50%;background:#b5472d;box-shadow:0 0 8px rgba(181,71,45,.6)}
+.sat{width:min(22vw,200px);aspect-ratio:1;right:-5%;top:9%;animation-delay:-7s;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.35),transparent 32%),repeating-linear-gradient(180deg,#e8d3a0 0 12%,#cfae72 12% 22%,#f1e2bb 22% 34%);box-shadow:inset -18px -16px 36px rgba(0,0,0,.5)}
+.sat::before{content:"";position:absolute;left:-48%;right:-48%;top:36%;bottom:36%;border-radius:50%;border:9px double rgba(236,214,160,.6);transform:rotate(-16deg)}
+.mars{width:min(9vw,84px);aspect-ratio:1;left:7%;top:50%;animation-delay:-5s;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.3),transparent 35%),radial-gradient(circle at 60% 60%,#8a3418,transparent 55%),#c4562c;box-shadow:inset -10px -9px 20px rgba(0,0,0,.5),0 0 28px rgba(196,86,44,.35)}
+.earth{width:min(13vw,120px);aspect-ratio:1;right:7%;bottom:9%;animation-delay:-9s;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.4),transparent 30%),radial-gradient(ellipse 28% 20% at 40% 38%,#3d8c4a 99%,transparent),radial-gradient(ellipse 20% 28% at 68% 60%,#3d8c4a 99%,transparent),radial-gradient(ellipse 14% 10% at 30% 66%,#3d8c4a 99%,transparent),#2a63c9;box-shadow:inset -14px -12px 26px rgba(0,0,0,.5),0 0 34px rgba(77,160,255,.4)}
+.earth::after{content:"";position:absolute;right:-30%;top:-8%;width:24%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#aaa 60%,#666);box-shadow:inset -4px -4px 8px rgba(0,0,0,.45)}
+.nep{width:min(7vw,60px);aspect-ratio:1;left:34%;top:3%;animation-delay:-11s;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.4),transparent 35%),#3aa8d8;box-shadow:inset -8px -7px 14px rgba(0,0,0,.5),0 0 22px rgba(58,168,216,.4)}
+@media (max-width:600px){.sat{right:-12%}.jup{left:-16%}.nep{left:52%}}
+.tabs{display:flex;gap:6px;margin-bottom:18px;padding:5px;border:1px solid var(--border);border-radius:16px;background:rgba(0,0,0,.12)}
+.tab{flex:1;background:transparent;color:var(--muted);border:0;border-radius:12px;padding:10px 12px;font:inherit;font-weight:700;cursor:pointer;transition:all .2s}
+.tab.on{background:linear-gradient(90deg,var(--a),var(--b));color:#fff;box-shadow:0 8px 22px -8px var(--glow)}
+[hidden]{display:none!important}
+.fsearch{width:100%;background:rgba(0,0,0,.14);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:11px 14px;font:inherit;margin-bottom:6px}
+.fsearch:focus{outline:none;border-color:var(--a);box-shadow:0 0 0 4px var(--glow)}
+.fgroup h3{font-family:Unbounded,Manrope,system-ui,sans-serif;font-size:1rem;margin:22px 0 10px;color:var(--c)}
+.fcard{border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin-bottom:10px;background:rgba(0,0,0,.1)}
+.fcard h4{margin:0 0 6px;font-size:.95rem}
+.fx{font-size:1.2rem;font-weight:700;color:var(--a);overflow-x:auto;white-space:nowrap;padding:4px 0}
+.fd{color:var(--muted);font-size:.88rem;margin:4px 0 8px}
+.fb{display:flex;gap:8px;flex-wrap:wrap}
+.fb button{background:transparent;color:var(--text);border:1px solid var(--border);border-radius:999px;padding:5px 12px;font:inherit;font-size:.8rem;cursor:pointer}
+.fb button:hover{border-color:var(--a)}
+.consts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.const{border:1px solid var(--border);border-radius:12px;padding:9px 12px;font-size:.85rem;background:rgba(0,0,0,.1)}
+.const b{display:block;color:var(--c);font-size:.78rem;font-weight:700}
+.nores{color:var(--muted);text-align:center;padding:20px}
+footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:26px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div class="planets" aria-hidden="true"><div class="pl jup"></div><div class="pl sat"></div><div class="pl mars"></div><div class="pl earth"></div><div class="pl nep"></div></div>
+<main>
+<header>
+<div class="orbit"><div class="ring"></div><div class="planet"></div></div>
+<span class="tag">Нейросеть · Астрономия</span>
+<h1>Космический ИИ</h1>
+<p class="sub">Опишите проблему или вопрос про космос — нейросеть, встроенная прямо в сайт, объяснит его простым языком.</p>
+</header>
+<section class="panel">
+<div class="tabs"><button class="tab on" data-t="ask">🤖 Спросить ИИ</button><button class="tab" data-t="form">📐 Формулы</button></div>
+<div id="t-ask">
+<div class="field"><textarea id="q" placeholder="Например: почему на МКС невесомость, если гравитация там почти такая же, как на Земле?"></textarea></div>
+<div class="chips" id="chips"></div>
+<div class="key"><label for="model">🧠 Встроенная нейросеть:</label>
+<select id="model"><option value="Qwen2.5-0.5B-Instruct">Мгновенная (Qwen 0.5B, ~0,4 ГБ)</option><option value="Qwen2.5-1.5B-Instruct" selected>Быстрая (Qwen 1.5B, ~1 ГБ)</option><option value="Qwen2.5-3B-Instruct">Умнее (Qwen 3B, ~2 ГБ)</option></select>
+<p>Модель работает прямо в вашем браузере на видеокарте: ключи и серверы не нужны. При первом запуске она скачается один раз и сохранится в кэше, дальше запускается за несколько секунд. На слабом устройстве выберите «Мгновенную».</p></div>
+<div class="row"><button class="go" id="go">✦ Спросить у космоса</button><span id="status"></span><span class="hint">Ctrl + Enter — отправить</span></div>
+<div class="ans" id="ansbox"><div class="ans-head"><span class="dot"></span><span>Ответ нейросети</span></div><div id="answer"></div></div>
+</div>
+<div id="t-form" hidden></div>
+</section>
+<footer>Нейросеть работает локально в вашем браузере. Маленькая модель может ошибаться, важные факты перепроверяйте</footer>
+</main>
+<script>
+(function(){
+// звёздное небо
+var cv=document.getElementById('sky'),cx=cv.getContext('2d',{alpha:true}),W,H,stars=[],shoot=null;
+var LITE=document.documentElement.classList.contains('lite');
+var FRAME=LITE?66:33,lastT=0,col='230,235,255',raf=0;
+function rgb(){col=getComputedStyle(document.documentElement).getPropertyValue('--star').trim()||'230,235,255';}
+matchMedia('(prefers-color-scheme:light)').addEventListener&&matchMedia('(prefers-color-scheme:light)').addEventListener('change',function(){rgb();if(still)draw(0);});
+function size(){W=cv.width=innerWidth;H=cv.height=innerHeight;var n=Math.min(LITE?70:160,Math.round(W*H/(LITE?14000:9000)));stars=[];for(var i=0;i<n;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.2+.5,p:Math.random()*6.28,s:Math.random()*.04+.01,v:Math.random()*.2+.04});rgb();}
+var rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){size();if(still)draw(0);},200);});size();
+var still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function draw(t){
+raf=0;
+if(!still){
+if(document.hidden)return;
+if(t-lastT<(document.documentElement.classList.contains('gen')?250:FRAME)){raf=requestAnimationFrame(draw);return;}
+lastT=t;}
+cx.clearRect(0,0,W,H);
+// звёзды группируются по прозрачности: меньше смен fillStyle
+var b=[[],[],[],[]],i,s,a;
+for(i=0;i<stars.length;i++){s=stars[i];if(!still){s.p+=s.s;s.y+=s.v;if(s.y>H){s.y=0;s.x=Math.random()*W;}}
+a=.35+.65*Math.abs(Math.sin(s.p));b[Math.min(3,(a*4)|0)].push(s);}
+for(var k=0;k<4;k++){cx.fillStyle='rgba('+col+','+(.3+k*.22).toFixed(2)+')';cx.beginPath();
+for(i=0;i<b[k].length;i++){s=b[k][i];cx.rect(s.x,s.y,s.r*1.6,s.r*1.6);}cx.fill();}
+if(!LITE&&!still){
+if(!shoot&&Math.random()<.004)shoot={x:Math.random()*W,y:Math.random()*H*.5,l:0};
+if(shoot){cx.strokeStyle='rgba('+col+',.7)';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(shoot.x,shoot.y);cx.lineTo(shoot.x-70,shoot.y-35);cx.stroke();shoot.x+=14;shoot.y+=7;shoot.l++;if(shoot.l>40)shoot=null;}}
+if(!still)raf=requestAnimationFrame(draw);}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&!raf&&!still)raf=requestAnimationFrame(draw);});
+raf=requestAnimationFrame(draw);
+// интерфейс
+var q=document.getElementById('q'),go=document.getElementById('go'),box=document.getElementById('ansbox'),ans=document.getElementById('answer'),st=document.getElementById('status'),chips=document.getElementById('chips'),sel=document.getElementById('model');
+['Как работает чёрная дыра?','Как долететь до Марса и выжить?','Почему Плутон не планета?','Что будет, если упасть на Солнце?'].forEach(function(t){var b=document.createElement('button');b.className='chip';b.textContent=t;b.onclick=function(){q.value=t;q.focus();};chips.appendChild(b);});
+var SYS='Ты — дружелюбный эксперт по астрономии, астрофизике и космонавтике. Всегда отвечай только на русском языке, чётко и по делу: сначала краткий вывод, затем объяснение простыми словами, при необходимости — формулы и цифры. Если вопрос не про космос, вежливо предложи задать космический вопрос. Не используй markdown-разметку. Если не уверен в факте, так и скажи.';
+var LIBS=['https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm','https://esm.run/@mlc-ai/web-llm'];
+var lib=null,libP=null,engine=null,loadedId=null,loadingP=null,loadingId=null,worker=null,f16=null;
+var root=document.documentElement;
+// библиотека подгружается заранее, пока пользователь печатает
+function loadLib(){if(libP)return libP;libP=(async function(){for(var i=0;i<LIBS.length;i++){try{lib=await import(LIBS[i]);return lib;}catch(e){}}libP=null;throw {code:'lib'};})();return libP;}
+async function hasF16(){if(f16!==null)return f16;try{var a=await navigator.gpu.requestAdapter();f16=!!(a&&a.features&&a.features.has('shader-f16'));}catch(e){f16=false;}return f16;}
+function modelId(base,h){return base+'-'+(h?'q4f16_1':'q4f32_1')+'-MLC';}
+// прогресс-бар
+var bar=null,ptxt=null;
+function showProgress(pct,txt){
+if(!bar){ans.textContent='';var w=document.createElement('div');w.className='progress';bar=document.createElement('i');w.appendChild(bar);ptxt=document.createElement('div');ptxt.className='ptxt';ans.appendChild(w);ans.appendChild(ptxt);}
+bar.style.width=pct+'%';ptxt.textContent=txt;}
+function hideProgress(){bar=null;ptxt=null;ans.textContent='';}
+var lastP=0;
+function onProgress(p){var now=performance.now();if(now-lastP<120&&p.progress<1)return;lastP=now;
+var pct=Math.round((p.progress||0)*100),t=(p.text||'');
+var cached=/cache|Cache/.test(t)&&!/fetch|Fetching/.test(t);
+showProgress(pct,(cached?'Достаю нейросеть из кэша: ':'Загрузка нейросети (один раз): ')+pct+'%');}
+// движок создаётся в Web Worker, чтобы страница не зависала
+async function makeEngine(L,id){
+var opts={initProgressCallback:onProgress},chat={context_window_size:2048};
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+if(window.Worker&&L.CreateWebWorkerMLCEngine){
+try{
+var src="import {WebWorkerMLCEngineHandler} from '"+LIBS[0]+"';var h=new WebWorkerMLCEngineHandler();self.onmessage=function(m){h.onmessage(m);};";
+var url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+if(worker){try{worker.terminate();}catch(e){}}
+worker=new Worker(url,{type:'module'});
+return await L.CreateWebWorkerMLCEngine(worker,id,opts,chat);
+}catch(e){if(worker){try{worker.terminate();}catch(x){}worker=null;}}
+}
+return await L.CreateMLCEngine(id,opts,chat);
+}
+// прогрев: загружаем модель в фоне, как только пользователь начал писать
+function ensureEngine(){
+if(!navigator.gpu)return Promise.reject({code:'gpu'});
+var base=sel.value;
+if(engine&&loadedId===base)return Promise.resolve(engine);
+if(loadingP&&loadingId===base)return loadingP;
+loadingId=base;
+loadingP=(async function(){
+var L=await loadLib();var h=await hasF16();var id=modelId(base,h);
+if(engine){try{await engine.unload();}catch(e){}engine=null;}
+var e=await makeEngine(L,id);
+engine=e;loadedId=base;return e;
+})();
+loadingP.catch(function(){if(loadingId===base){loadingP=null;loadingId=null;}});
+return loadingP;
+}
+var warmed=false;
+function warm(){if(warmed)return;warmed=true;var c=navigator.connection||{};if(c.saveData)return;loadLib().catch(function(){});}
+q.addEventListener('focus',warm,{once:true});
+q.addEventListener('input',function(){var c=navigator.connection||{};if(!loadingP&&!engine&&!c.saveData&&c.type!=='cellular'&&navigator.gpu&&q.value.length>3){ensureEngine().catch(function(){});}});
+sel.addEventListener('change',function(){loadingP=null;loadingId=null;});
+var pend=null;
+function flush(txt){pend=txt;if(flush.t)return;flush.t=requestAnimationFrame(function(){flush.t=0;ans.textContent=pend;});}
+go.onclick=async function(){
+var text=q.value.trim();if(!text)return;
+go.disabled=true;sel.disabled=true;ans.classList.remove('err');hideProgress();box.classList.add('show','busy');st.textContent='';
+try{
+if(!navigator.gpu)throw {code:'gpu'};
+if(!engine||loadedId!==sel.value){showProgress(0,'Подготовка…');}
+var eng=await ensureEngine();
+hideProgress();
+root.classList.add('gen');
+var chunks=await eng.chat.completions.create({messages:[{role:'system',content:SYS},{role:'user',content:text}],stream:true,temperature:0.6,max_tokens:700});
+var out='';
+for await(var c of chunks){var d=c.choices&&c.choices[0]&&c.choices[0].delta&&c.choices[0].delta.content;if(d){out+=d;flush(out);}}
+if(flush.t){cancelAnimationFrame(flush.t);flush.t=0;}
+ans.textContent=out||'Пустой ответ. Попробуйте переформулировать вопрос.';
+}catch(e){
+hideProgress();ans.classList.add('err');engine=null;loadedId=null;loadingP=null;loadingId=null;
+if(e&&e.code==='gpu')ans.textContent='Ваш браузер не поддерживает WebGPU. Откройте сайт в свежем Chrome или Edge на компьютере (или в Chrome на современном Android).';
+else if(e&&e.code==='lib')ans.textContent='Не удалось загрузить библиотеку нейросети. Проверьте интернет и обновите страницу.';
+else ans.textContent='Не удалось запустить нейросеть. Возможно, не хватило видеопамяти: выберите «Мгновенную» модель и попробуйте снова.';
+}
+root.classList.remove('gen');box.classList.remove('busy');go.disabled=false;sel.disabled=false;
+};
+// вкладки
+var tabs=document.querySelectorAll('.tab'),pAsk=document.getElementById('t-ask'),pForm=document.getElementById('t-form');
+var formsDone=false;
+function showTab(n){if(n==='form'&&!formsDone){formsDone=true;renderForms();}tabs.forEach(function(b){b.classList.toggle('on',b.dataset.t===n);});pAsk.hidden=n!=='ask';pForm.hidden=n!=='form';}
+tabs.forEach(function(b){b.onclick=function(){showTab(b.dataset.t);};});
+// формулы
+var G=[
+{t:'🪐 Гравитация и орбиты',i:[
+['Закон всемирного тяготения','F = G·m₁·m₂ / r²','G = 6,674·10⁻¹¹ Н·м²/кг²; r — расстояние между центрами тел.'],
+['Ускорение свободного падения','g = G·M / R²','M и R — масса и радиус планеты. Для Земли g ≈ 9,81 м/с².'],
+['Первая космическая скорость','v₁ = √(G·M / R)','Скорость круговой орбиты у поверхности. Земля: ≈ 7,91 км/с.'],
+['Вторая космическая скорость','v₂ = √(2·G·M / R) = √2·v₁','Скорость убегания из поля тяжести. Земля: ≈ 11,19 км/с.'],
+['Скорость на круговой орбите','v = √(G·M / r),  r = R + h','h — высота над поверхностью, r — расстояние от центра планеты.'],
+['Период обращения (3-й закон Кеплера)','T = 2π·√(a³ / (G·M))','a — большая полуось орбиты. Равносильно T² / a³ = 4π² / (G·M).'],
+['Закон Кеплера для Солнечной системы','T² = a³','T — в земных годах, a — в астрономических единицах (для тел, обращающихся вокруг Солнца).'],
+['Уравнение vis-viva','v² = G·M·(2/r − 1/a)','Скорость в любой точке эллиптической орбиты на расстоянии r от центра.'],
+['Потенциальная энергия','U = −G·M·m / r','Ноль энергии на бесконечности, поэтому связанная орбита имеет отрицательную энергию.'],
+['Полная энергия на орбите','E = −G·M·m / (2a)','Зависит только от большой полуоси a.'],
+['Перицентр и апоцентр','r_p = a·(1 − e),  r_a = a·(1 + e)','e — эксцентриситет орбиты (0 — круг, 0 < e < 1 — эллипс).'],
+['Эксцентриситет','e = (r_a − r_p) / (r_a + r_p)','Через расстояния в апоцентре и перицентре.'],
+['Радиус геостационарной орбиты','r = ∛(G·M·T² / 4π²)','T = 86 164 с (звёздные сутки). Получается ≈ 42 164 км от центра Земли (≈ 35 786 км над поверхностью).'],
+['Приливное ускорение','Δa ≈ 2·G·M·r / d³','M — масса тела, создающего прилив, d — расстояние до него, r — размер объекта.']]},
+{t:'🚀 Ракеты и манёвры',i:[
+['Формула Циолковского','Δv = u·ln(m₀ / m₁)','u — скорость истечения газов, m₀ — начальная масса, m₁ — конечная (после выгорания топлива).'],
+['Удельный импульс','I_sp = F / (ṁ·g₀) = u / g₀','g₀ = 9,80665 м/с²; ṁ — расход топлива (кг/с); измеряется в секундах.'],
+['Тяга ракетного двигателя','F = ṁ·u + (p_e − p₀)·A_e','p_e — давление на срезе сопла, p₀ — давление среды, A_e — площадь среза.'],
+['Отношение тяги к весу','TWR = F / (m·g)','Для взлёта нужно TWR > 1.'],
+['Перегрузка','n = a / g₀','Во сколько раз ускорение больше земного.'],
+['Гомановский переход: импульсы','Δv₁ = √(μ/r₁)·(√(2r₂/(r₁+r₂)) − 1)\nΔv₂ = √(μ/r₂)·(1 − √(2r₁/(r₁+r₂)))','μ = G·M. r₁ — начальная круговая орбита, r₂ — конечная. Суммарно Δv = Δv₁ + Δv₂.'],
+['Гомановский переход: время','t = π·√((r₁ + r₂)³ / (8μ))','Половина периода переходного эллипса.'],
+['Изменение плоскости орбиты','Δv = 2·v·sin(Δi / 2)','Δi — угол поворота плоскости, v — скорость на орбите.']]},
+{t:'☀️ Свет, звёзды и расстояния',i:[
+['Закон Стефана — Больцмана','L = 4π·R²·σ·T⁴','Светимость звезды; σ = 5,670·10⁻⁸ Вт/(м²·К⁴).'],
+['Закон смещения Вина','λ_max = b / T','b = 2,898·10⁻³ м·К — длина волны максимума излучения.'],
+['Закон обратных квадратов','F = L / (4π·d²)','Поток излучения на расстоянии d от источника светимостью L.'],
+['Параллакс','d [пк] = 1 / p [″]','p — годичный параллакс в угловых секундах, d — расстояние в парсеках.'],
+['Звёздная величина и расстояние','m − M = 5·lg(d) − 5','d — в парсеках; M — абсолютная величина, m — видимая.'],
+['Отношение потоков','m₁ − m₂ = −2,5·lg(F₁ / F₂)','Чем меньше звёздная величина, тем ярче объект.'],
+['Закон Хаббла','v = H₀·d','H₀ ≈ 70 км/с на Мпк. Скорость удаления галактики.'],
+['Красное смещение','z = (λ − λ₀) / λ₀ ≈ v / c','Приближение v / c верно при v ≪ c.'],
+['Радиус Шварцшильда','r_s = 2·G·M / c²','Радиус горизонта событий чёрной дыры. Для Солнца ≈ 2,95 км.'],
+['Равновесная температура планеты','T = T★·√(R★ / 2a)·(1 − A)^¼','T★, R★ — температура и радиус звезды, a — расстояние до неё, A — альбедо.'],
+['Средняя плотность','ρ = M / ((4/3)·π·R³)','Плотность планеты или звезды как однородного шара.']]},
+{t:'⚙️ Механика и релятивистика',i:[
+['Равноускоренное движение','v = v₀ + a·t\ns = v₀·t + a·t² / 2\nv² = v₀² + 2·a·s','Основные кинематические соотношения при постоянном ускорении.'],
+['Центростремительное ускорение','a = v² / r = ω²·r','Для движения по окружности.'],
+['Угловая скорость и период','ω = 2π / T,  v = ω·r','Связь периода обращения, угловой и линейной скорости.'],
+['Замедление времени (СТО)','t = t₀ / √(1 − v² / c²)','t₀ — собственное время, t — время для неподвижного наблюдателя.'],
+['Сокращение длины (СТО)','L = L₀·√(1 − v² / c²)','L₀ — длина в покоящейся системе отсчёта.'],
+['Закон сохранения импульса','m₁·v₁ + m₂·v₂ = const','Для замкнутой системы тел, например при разделении ступеней.'],
+['Кинетическая энергия','E = m·v² / 2','Работа двигателей при разгоне: A = ΔE.']]}
+];
+var C=[['G — гравитационная постоянная','6,674·10⁻¹¹ Н·м²/кг²'],['c — скорость света','299 792 458 м/с'],['g₀ — стандартное g','9,80665 м/с²'],['σ — постоянная Стефана — Больцмана','5,670·10⁻⁸ Вт/(м²·К⁴)'],['h — постоянная Планка','6,626·10⁻³⁴ Дж·с'],['k_B — постоянная Больцмана','1,381·10⁻²³ Дж/К'],['M⊕ — масса Земли','5,972·10²⁴ кг'],['R⊕ — радиус Земли','6371 км'],['μ⊕ = G·M⊕','3,986·10¹⁴ м³/с²'],['M☉ — масса Солнца','1,989·10³⁰ кг'],['R☉ — радиус Солнца','6,957·10⁸ м'],['μ☉ = G·M☉','1,327·10²⁰ м³/с²'],['M☾ — масса Луны','7,342·10²² кг'],['R☾ — радиус Луны','1737 км'],['Расстояние до Луны','384 400 км'],['M♂ — масса Марса','6,417·10²³ кг'],['R♂ — радиус Марса','3390 км'],['g на Луне / Марсе / Юпитере','1,62 / 3,71 / 24,8 м/с²'],['1 а.е.','1,496·10¹¹ м'],['1 световой год','9,461·10¹⁵ м'],['1 парсек','3,086·10¹⁶ м ≈ 3,26 св. года'],['Звёздные сутки','86 164 с']];
+function copyText(t,b){var o=b.textContent;function ok(){b.textContent='Скопировано ✓';setTimeout(function(){b.textContent=o;},1400);}try{navigator.clipboard.writeText(t).then(ok,function(){});}catch(e){}}
+function renderForms(){
+pForm.textContent='';
+var inp=document.createElement('input');inp.className='fsearch';inp.type='search';inp.placeholder='Поиск формулы: скорость, орбита, Кеплер…';pForm.appendChild(inp);
+var wrap=document.createElement('div');pForm.appendChild(wrap);
+var cards=[];
+G.forEach(function(g){var gr=document.createElement('div');gr.className='fgroup';var h=document.createElement('h3');h.textContent=g.t;gr.appendChild(h);
+g.i.forEach(function(f){var c=document.createElement('div');c.className='fcard';
+var h4=document.createElement('h4');h4.textContent=f[0];
+var fx=document.createElement('div');fx.className='fx';fx.style.whiteSpace='pre';fx.textContent=f[1];
+var fd=document.createElement('div');fd.className='fd';fd.textContent=f[2];
+var fb=document.createElement('div');fb.className='fb';
+var b1=document.createElement('button');b1.textContent='Копировать';b1.onclick=function(){copyText(f[1],b1);};
+var b2=document.createElement('button');b2.textContent='🤖 Объясни и дай задачу';b2.onclick=function(){q.value='Объясни формулу «'+f[0]+'»: '+f[1].split(String.fromCharCode(10)).join('; ')+'. Расскажи, когда она применяется, и разбери пример задачи с решением.';showTab('ask');q.focus();window.scrollTo({top:0,behavior:'smooth'});};
+fb.appendChild(b1);fb.appendChild(b2);c.appendChild(h4);c.appendChild(fx);c.appendChild(fd);c.appendChild(fb);gr.appendChild(c);
+cards.push({el:c,txt:(f[0]+' '+f[1]+' '+f[2]).toLowerCase(),gr:gr});});
+wrap.appendChild(gr);});
+var cg=document.createElement('div');cg.className='fgroup';var ch=document.createElement('h3');ch.textContent='📏 Константы и справочные данные';cg.appendChild(ch);
+var cs=document.createElement('div');cs.className='consts';
+C.forEach(function(k){var d=document.createElement('div');d.className='const';var b=document.createElement('b');b.textContent=k[0];d.appendChild(b);d.appendChild(document.createTextNode(k[1]));cs.appendChild(d);});
+cg.appendChild(cs);wrap.appendChild(cg);
+var no=document.createElement('div');no.className='nores';no.textContent='Ничего не найдено';no.hidden=true;wrap.appendChild(no);
+var dt;inp.addEventListener('input',function(){clearTimeout(dt);dt=setTimeout(doFilter,150);});
+function doFilter(){var v=inp.value.trim().toLowerCase(),n=0;
+cards.forEach(function(c){var m=!v||c.txt.indexOf(v)>-1;c.el.hidden=!m;if(m)n++;});
+document.querySelectorAll('.fgroup').forEach(function(g){var any=g.querySelector('.fcard:not([hidden])');g.hidden=g.querySelector('.fcard')?!any:!!v;});
+no.hidden=n>0||!v;}
+}
+q.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key==='Enter')go.click();});
+})();
+</script>
+</body>
+</html>
